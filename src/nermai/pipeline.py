@@ -10,12 +10,13 @@ from pathlib import Path
 from typing import Optional
 
 from nermai.boilerplate import BoilerplateFilter
-from nermai.config import DEFAULT_MATCHING_CONFIG, DEFAULT_PRIVACY_POLICY, MatchingConfig, PrivacyPolicy
+from nermai.config import CACHE_DIR, DEFAULT_MATCHING_CONFIG, DEFAULT_PRIVACY_POLICY, MatchingConfig, PrivacyPolicy
 from nermai.fingerprint.index import InvertedIndex
 from nermai.hidden.docx_scan import scan_docx_hidden_content
 from nermai.hidden.pdf_scan import scan_pdf_hidden_content
 from nermai.match import MatchOptions, match_document
-from nermai.models import HiddenContentFinding, MatchSpan, ParsedDocument, StyleIssue
+from nermai.models import HiddenContentFinding, MatchSpan, ParsedDocument, StyleIssue, new_id
+from nermai.overleaf import extract_overleaf_project
 from nermai.parsing.base import ParseError
 from nermai.parsing.sandbox import parse_file_sandboxed
 from nermai.references.intext import check_citation_consistency
@@ -60,6 +61,13 @@ class CheckResult:
 def run_check(file_path: str, index: InvertedIndex, options: CheckOptions | None = None):
     options = options or CheckOptions()
     path = Path(file_path)
+
+    if path.suffix.lower() == ".zip":
+        # An Overleaf "Download as zip" project export: extract it and run the
+        # usual LaTeX parser (which already resolves \input/\include across
+        # multiple files) on its detected main .tex file.
+        project_dir = CACHE_DIR / "overleaf_projects" / new_id("proj")
+        path = extract_overleaf_project(path, project_dir)
 
     doc = parse_file_sandboxed(str(path), password=options.password, ocr=options.ocr)
 
