@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local, private user data - never commit manuscripts or derived indexes
+/workspace/
+/data/index/
+/data/my_references/
+/data/my_earlier_papers/
+/data/corpus_raw/
+*.manuscript
+.env
+nermai.key
