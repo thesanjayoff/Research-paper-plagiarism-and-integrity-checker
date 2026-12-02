@@ -23,6 +23,7 @@ from nermai.models import (
     Span,
     new_id,
 )
+from nermai.hidden.homoglyph import normalize_homoglyphs
 from nermai.normalize import tokenize_with_offsets
 
 EXCLUDED_FROM_MATCHING = {SectionType.EQUATION, SectionType.REFERENCE_LIST, SectionType.HEADING}
@@ -61,7 +62,10 @@ def match_document(
     results: list[MatchSpan] = []
 
     for span in eligible_spans(doc, options.exclude_quotes_with_citation):
-        offsets = tokenize_with_offsets(span.text)
+        # Homoglyphs are normalized before tokenizing (not before display) so a substitution
+        # trick cannot hide a match; normalize_homoglyphs is 1:1 on character positions, so the
+        # resulting offsets still slice correctly into the original span.text below.
+        offsets = tokenize_with_offsets(normalize_homoglyphs(span.text))
         if len(offsets) < cfg.kgram_size:
             continue
         draft_tokens = [t for t, _, _ in offsets]
@@ -96,7 +100,7 @@ def match_document(
                 record = index.get_span(span_id)
                 if not record:
                     continue
-                cand_offsets = tokenize_with_offsets(record.snippet)
+                cand_offsets = tokenize_with_offsets(normalize_homoglyphs(record.snippet))
                 cand_tokens = [t for t, _, _ in cand_offsets]
                 if len(cand_tokens) < cfg.kgram_size:
                     continue

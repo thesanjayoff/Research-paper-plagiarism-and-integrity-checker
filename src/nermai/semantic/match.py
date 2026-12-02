@@ -11,6 +11,7 @@ import numpy as np
 
 from nermai.classify import classify_match
 from nermai.config import DEFAULT_MATCHING_CONFIG, MatchingConfig
+from nermai.hidden.homoglyph import normalize_homoglyphs
 from nermai.match import EXCLUDED_FROM_MATCHING
 from nermai.models import MatchMethod, MatchSpan, ParsedDocument, SourceRef, new_id
 from nermai.normalize import STOPWORDS, tokenize
@@ -45,7 +46,7 @@ def semantic_match_document(
     for span in doc.spans:
         if span.section in EXCLUDED_FROM_MATCHING or span.span_id in already_matched_span_ids:
             continue
-        draft_tokens = tokenize(span.text)
+        draft_tokens = tokenize(normalize_homoglyphs(span.text))
         if len(draft_tokens) < cfg.small_match_exclusion_tokens:
             continue
 
