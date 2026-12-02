@@ -84,6 +84,9 @@ class MatchingConfig:
     local_alignment_min_score: int = 8
     semantic_similarity_threshold: float = 0.62
     boilerplate_doc_frequency_ratio: float = 0.08  # n-grams seen in >8% of indexed docs are boilerplate
+    boilerplate_ngram_size: int = 5
+    boilerplate_coverage_for_common_phrase: float = 0.6  # fraction of a match's n-grams that must be boilerplate
+    verbatim_similarity_threshold: float = 0.85  # token-identity ratio at/above this => "verbatim or near-verbatim"
 
 
 DEFAULT_MATCHING_CONFIG = MatchingConfig()

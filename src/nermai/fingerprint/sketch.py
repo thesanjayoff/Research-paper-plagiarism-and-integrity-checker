@@ -12,7 +12,8 @@ _MERSENNE_PRIME = (1 << 61) - 1
 
 
 def _shingle_hash(shingle: str) -> int:
-    return struct.unpack("<Q", hashlib.blake2b(shingle.encode("utf-8"), digest_size=8).digest())[0]
+    # Masked to 63 bits so downstream SQLite storage (signed 64-bit INTEGER) never overflows.
+    return struct.unpack("<Q", hashlib.blake2b(shingle.encode("utf-8"), digest_size=8).digest())[0] & 0x7FFFFFFFFFFFFFFF
 
 
 class MinHash:
@@ -53,7 +54,7 @@ class SimHash:
     sets, used to pre-filter obviously-dissimilar documents cheaply.
     """
 
-    def __init__(self, bits: int = 64):
+    def __init__(self, bits: int = 63):
         self.bits = bits
 
     def fingerprint(self, tokens: list[str], shingle_size: int = 4) -> int:
@@ -72,6 +73,6 @@ class SimHash:
         return fp
 
     @staticmethod
-    def hamming_similarity(a: int, b: int, bits: int = 64) -> float:
+    def hamming_similarity(a: int, b: int, bits: int = 63) -> float:
         distance = bin(a ^ b).count("1")
         return 1.0 - (distance / bits)

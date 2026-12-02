@@ -97,6 +97,16 @@ def tokenize(text: str, keep_technical_terms: bool = True) -> list[str]:
     return [t.lower() for t in tokens]
 
 
+def tokenize_with_offsets(text: str) -> list[tuple[str, int, int]]:
+    """Like tokenize(), but also returns each token's (start, end) character offset in `text`."""
+    out = []
+    for m in _WORD_RE.finditer(text):
+        tok = m.group(0)
+        tok = tok if TECHNICAL_ACRONYM_RE.match(tok) else tok.lower()
+        out.append((tok, m.start(), m.end()))
+    return out
+
+
 def remove_stopwords(tokens: list[str]) -> list[str]:
     return [t for t in tokens if t.lower() not in STOPWORDS]
 

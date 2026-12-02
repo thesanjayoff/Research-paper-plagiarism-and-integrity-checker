@@ -13,10 +13,14 @@ _MASK64 = (1 << 64) - 1
 
 
 def _hash_kgram(gram: tuple[str, ...]) -> int:
-    """Deterministic 64-bit hash (stable across runs/processes, unlike hash())."""
+    """Deterministic 63-bit hash (stable across runs/processes, unlike hash()).
+
+    Masked to 63 bits (not the full 64) so the value always fits in SQLite's
+    signed 64-bit INTEGER column without overflow.
+    """
     joined = "\x1f".join(gram).encode("utf-8")
     digest = hashlib.blake2b(joined, digest_size=8).digest()
-    return struct.unpack("<Q", digest)[0]
+    return struct.unpack("<Q", digest)[0] & 0x7FFFFFFFFFFFFFFF
 
 
 def kgram_hashes(tokens: list[str], k: int) -> list[tuple[int, int]]:
@@ -57,3 +61,12 @@ def winnow(hashes: list[tuple[int, int]], window: int) -> list[tuple[int, int]]:
 def fingerprint_tokens(tokens: list[str], k: int, window: int) -> list[tuple[int, int]]:
     """Convenience: k-gram hash + winnow in one call. Returns [(start_token_index, hash)]."""
     return winnow(kgram_hashes(tokens, k), window)
+
+
+def ngram_set(tokens: list[str], n: int) -> set[int]:
+    """All distinct n-gram hashes in `tokens` (unwinnowed - used for document-frequency stats)."""
+    return {h for _, h in kgram_hashes(tokens, n)}
+
+
+def hash_kgram(gram: tuple[str, ...]) -> int:
+    return _hash_kgram(gram)
