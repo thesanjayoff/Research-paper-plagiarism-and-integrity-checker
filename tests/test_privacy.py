@@ -1,3 +1,5 @@
+import pytest
+
 from nermai.config import PrivacyPolicy
 from nermai.fingerprint.index import InvertedIndex
 from nermai.pipeline import CheckOptions, run_check
@@ -44,6 +46,9 @@ def test_run_check_makes_no_network_calls_by_default(tmp_path, monkeypatch):
 
 def test_deleting_a_report_removes_its_files(tmp_path, monkeypatch):
     import nermai.web.storage as storage
+    from nermai.models import new_id
+
+    report_id = new_id("report")  # must match storage's expected "report_<12 hex>" shape
 
     manuscripts_dir = tmp_path / "manuscripts"
     reports_dir = tmp_path / "reports"
@@ -54,15 +59,29 @@ def test_deleting_a_report_removes_its_files(tmp_path, monkeypatch):
     manuscript_src = tmp_path / "upload.txt"
     manuscript_src.write_text("hello", encoding="utf-8")
 
-    manuscript_path = storage.save_manuscript("report_abc", manuscript_src, "upload.txt")
-    storage.save_report("report_abc", {"doc_title": "Test", "source_path": "upload.txt", "generated_at": "now"}, manuscript_path)
+    manuscript_path = storage.save_manuscript(report_id, manuscript_src, "upload.txt")
+    storage.save_report(report_id, {"doc_title": "Test", "source_path": "upload.txt", "generated_at": "now"}, manuscript_path)
 
-    assert storage.load_report("report_abc") is not None
+    assert storage.load_report(report_id) is not None
     assert manuscript_path.exists()
 
-    deleted = storage.delete_report("report_abc")
+    deleted = storage.delete_report(report_id)
     assert deleted is True
-    assert storage.load_report("report_abc") is None
+    assert storage.load_report(report_id) is None
     assert not manuscript_path.exists()
-    assert not (tmp_path / "manuscripts" / "report_abc").exists()
-    assert all(r["report_id"] != "report_abc" for r in storage.list_reports())
+    assert not (manuscripts_dir / report_id).exists()
+    assert all(r["report_id"] != report_id for r in storage.list_reports())
+
+
+def test_storage_rejects_malformed_report_id_as_path_traversal_guard(tmp_path, monkeypatch):
+    """A report_id reaches these functions straight from a URL path segment in the web app -
+    it must never be trusted to build a filesystem path (e.g. "..\\..\\evil" on Windows)."""
+    import nermai.web.storage as storage
+
+    monkeypatch.setattr(storage, "MANUSCRIPTS_DIR", tmp_path / "manuscripts")
+    monkeypatch.setattr(storage, "REPORTS_DIR", tmp_path / "reports")
+
+    assert storage.load_report("..\\..\\..\\Windows\\win.ini") is None
+    assert storage.delete_report("../../../etc/passwd") is False
+    with pytest.raises(ValueError):
+        storage.save_report("..\\..\\evil", {"doc_title": "x"})

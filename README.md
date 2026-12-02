@@ -290,6 +290,11 @@ of real, honestly-reported limitations rather than harness bugs - see
   CORE/S2ORC corpus plugins. Both are also deliberately *not* wired into
   the main report/web UI - they're separate explicit commands, so there's
   no half-finished "AI suggestions" panel silently waiting on a checkbox.
+- **The web app has no CSRF protection**, which matters only if you bind it
+  to something other than `127.0.0.1` (`nermai serve --host 0.0.0.0`) on a
+  network you don't fully trust - a page in your browser from any other
+  site could then submit a request to it. Keep it on `127.0.0.1` (the
+  default) unless you've thought through that tradeoff.
 - **No at-rest encryption for the local workspace.** Manuscripts, reports,
   and the index are plain files under `workspace/`; anyone with filesystem
   access to that folder can read them. An optional password-protected
