@@ -1,0 +1,19 @@
+# Default structure/format rules, transcribed from the publicly available
+# "IEEE Conference Template" (ieee.org/conferences/publishing/templates.html)
+# and general IEEE Transactions author guidelines. Each rule records the
+# section of that guidance it came from, so a report can say "this rule
+# comes from X" instead of asserting a number with no source. Upload a
+# different file (via --rules-file) to check against a specific venue's
+# call for papers instead of this default.
+source: "IEEE Conference Template (ieee.org/conferences/publishing/templates.html), general guidance"
+required_sections:
+  - {name: "abstract", source: "IEEE Conference Template: 'Abstract' section"}
+  - {name: "introduction", source: "IEEE Conference Template: standard section order"}
+  - {name: "conclusion", source: "IEEE Conference Template: standard section order (Conclusion/Conclusions)"}
+  - {name: "references", source: "IEEE Conference Template: 'References' section is mandatory"}
+abstract_word_count: {min: 150, max: 250, source: "IEEE Conference Template: Abstract guidance (~150-250 words typical)"}
+index_terms_required: {value: true, source: "IEEE Conference Template: 'Index Terms' / keywords section"}
+index_terms_count: {min: 3, max: 8, source: "IEEE Conference Template: typical 3-8 index terms"}
+page_limit: {value: 6, source: "Common IEEE conference page limit (varies by venue - override with the venue's CFP)"}
+figure_caption_style: {prefix: "Fig.", requires_period: true, source: "IEEE style: figure captions use 'Fig. N.' (with period), below the figure"}
+table_caption_style: {prefix: "TABLE", requires_period: false, source: "IEEE style: table captions use 'TABLE N' (no period), above the table, often in small caps"}
