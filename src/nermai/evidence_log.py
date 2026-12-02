@@ -66,13 +66,13 @@ class EvidenceLog:
         source_file = Path(source_file)
         dest = self.repo_dir / ("manuscript" + source_file.suffix)
         dest.write_bytes(source_file.read_bytes())
-        ts = datetime.datetime.utcnow().isoformat() + "Z"
+        ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         message = f"version @ {ts}" + (f": {note}" if note else "")
         return self._commit(message)
 
     def attach_note(self, text: str) -> str:
         notes_path = self.repo_dir / "notes.md"
-        ts = datetime.datetime.utcnow().isoformat() + "Z"
+        ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         existing = notes_path.read_text(encoding="utf-8") if notes_path.exists() else ""
         notes_path.write_text(existing + f"\n\n## {ts}\n{text}\n", encoding="utf-8")
         return self._commit(f"note @ {ts}")
@@ -121,7 +121,7 @@ class EvidenceLog:
 
         bundle = {
             "manuscript_id": self.manuscript_id,
-            "exported_at": datetime.datetime.utcnow().isoformat() + "Z",
+            "exported_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "commit_history": history,
             "file_sha256": file_hashes,
             "limitation": (

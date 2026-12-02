@@ -82,7 +82,7 @@ def build_report(
 
     return Report(
         report_id=new_id("report"),
-        generated_at=datetime.datetime.utcnow().isoformat() + "Z",
+        generated_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),
         app_name=APP_NAME,
         doc_title=doc.title,
         source_path=doc.source_path,

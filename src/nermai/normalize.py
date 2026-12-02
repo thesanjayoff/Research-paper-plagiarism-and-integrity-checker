@@ -150,8 +150,10 @@ def split_sentences(text: str) -> list[str]:
     """Regex-based sentence splitter that avoids breaking on common academic abbreviations."""
     protected = text
     for abbr in ABBREV_NO_SPLIT:
-        protected = re.sub(
-            rf"(?i)\b{re.escape(abbr)}\.\s", f"{abbr}.\u0001", protected
-        )
+        pattern = re.compile(rf"(?i)\b{re.escape(abbr)}\.\s")
+        # Replace via a function (not a static lowercase string) so the abbreviation's
+        # original case (e.g. "Fig.") survives - a plain re.sub(..., f"{abbr}.\x01", ...)
+        # would silently lowercase every occurrence.
+        protected = pattern.sub(lambda m: m.group(0)[:-1] + "\u0001", protected)
     rough = SENTENCE_SPLIT_RE.split(protected)
     return [s.replace("\u0001", " ").strip() for s in rough if s.strip()]

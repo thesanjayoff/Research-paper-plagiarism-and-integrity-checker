@@ -103,7 +103,7 @@ class InvertedIndex:
 
         self.conn.execute(
             "INSERT OR REPLACE INTO sources VALUES (?,?,?,?,?,?,?,?,?)",
-            (source_id, title, collection, url, doi, licence, year, field, datetime.datetime.utcnow().isoformat()),
+            (source_id, title, collection, url, doi, licence, year, field, datetime.datetime.now(datetime.timezone.utc).isoformat()),
         )
 
     def add_document(
