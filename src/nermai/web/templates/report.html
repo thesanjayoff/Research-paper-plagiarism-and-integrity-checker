@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ app_name }} report</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="/">{{ app_name }}</a></div>
+  <div class="tagline" id="doc-title"></div>
+  <div class="topbar-actions">
+    <select id="lang-select" aria-label="Interface language">
+      <option value="en">English</option>
+      <option value="ta">தமிழ்</option>
+    </select>
+    <button id="theme-toggle" class="icon-btn" title="Toggle dark/light theme" aria-label="Toggle theme">&#9680;</button>
+  </div>
+</header>
+
+<div class="note-banner" id="interpretation-note"></div>
+
+<main class="report-layout">
+  <aside class="overview-panel" id="overview-panel"></aside>
+
+  <section class="matches-panel">
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="match-list" id="match-list" tabindex="0"></div>
+  </section>
+
+  <section class="sideview-panel">
+    <h3 data-i18n="side_by_side">Side by side</h3>
+    <div class="sideview" id="sideview">
+      <div class="side draft-side">
+        <h4 data-i18n="your_draft">Your draft</h4>
+        <div id="draft-text" class="passage"></div>
+      </div>
+      <div class="side source-side">
+        <h4 data-i18n="source">Source</h4>
+        <div id="source-text" class="passage"></div>
+        <div id="source-meta" class="muted"></div>
+      </div>
+    </div>
+    <div class="match-actions" id="match-actions"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="references" data-i18n="tab_references">References</button>
+  <button data-tab="hidden" data-i18n="tab_hidden">Hidden content</button>
+  <button data-tab="style" data-i18n="tab_style">Writing &amp; structure</button>
+  <button data-tab="cannot_see" data-i18n="tab_cannot_see">What this can't see</button>
+  <button data-tab="checklist" data-i18n="tab_checklist">Checklist</button>
+</nav>
+<section class="tab-panel" id="tab-panel"></section>
+
+<footer class="report-footer">
+  <div class="export-buttons">
+    <a href="/report/{{ report_id }}/export/html" target="_blank" data-i18n="export_html">Export HTML</a>
+    <a href="/report/{{ report_id }}/export/json" target="_blank" data-i18n="export_json">Export JSON</a>
+    <a href="/report/{{ report_id }}/export/pdf" target="_blank" data-i18n="export_pdf">Export PDF</a>
+  </div>
+  <button id="delete-btn" class="danger" data-i18n="delete_report">Delete this manuscript and its report</button>
+  <p class="muted" id="privacy-note"></p>
+</footer>
+
+<script id="report-data" type="application/json">{{ report_json|safe }}</script>
+<script id="checklist-data" type="application/json">{{ checklist_json|safe }}</script>
+<script>window.NERMAI_REPORT_ID = "{{ report_id }}";</script>
+<script src="/static/app.js"></script>
+</body>
+</html>

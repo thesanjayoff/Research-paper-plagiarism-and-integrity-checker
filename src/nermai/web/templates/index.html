@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ app_name }}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">{{ app_name }}</div>
+  <div class="tagline">{{ tagline }}</div>
+  <button id="theme-toggle" class="icon-btn" title="Toggle dark/light theme" aria-label="Toggle theme">&#9680;</button>
+</header>
+
+<main class="container">
+  <section class="card">
+    <h1>Check a manuscript</h1>
+    <p class="muted">Everything below runs locally. Nothing is sent anywhere unless you explicitly turn it on for this document.</p>
+
+    <form action="/upload" method="post" enctype="multipart/form-data" class="upload-form">
+      <label class="field">
+        <span>Manuscript file (LaTeX .tex, PDF, DOCX, or plain text)</span>
+        <input type="file" name="file" required>
+      </label>
+
+      <label class="field">
+        <span>Password (only if this PDF is encrypted)</span>
+        <input type="password" name="password" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>Custom technical vocabulary (comma-separated, never flagged as a typo/undefined acronym)</span>
+        <input type="text" name="custom_vocabulary" placeholder="e.g. BERT, IoT, 5G, SNR">
+      </label>
+
+      <fieldset class="checks">
+        <legend>What to run</legend>
+        <label><input type="checkbox" name="enable_hidden_content" value="true" checked> Hidden-content scan (always local)</label>
+        <label><input type="checkbox" name="enable_ieee_structure" value="true" checked> IEEE structure &amp; style checks (always local)</label>
+        <label><input type="checkbox" name="enable_semantic" value="true" checked> Semantic paraphrase matching (always local)</label>
+        <label><input type="checkbox" name="enable_grammar" value="true"> Grammar check via a local LanguageTool server (if running)</label>
+      </fieldset>
+
+      <fieldset class="checks privacy">
+        <legend>Leaves this machine (off by default)</legend>
+        <label>
+          <input type="checkbox" name="allow_reference_verification" value="true">
+          Verify references against Crossref / OpenAlex (sends only each reference's DOI/title/authors/year - never your manuscript's text)
+        </label>
+      </fieldset>
+
+      <button type="submit" class="primary">Run check</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Local index</h2>
+    {% if index_stats %}
+    <p>{{ index_stats.sources }} source document(s), {{ index_stats.spans }} indexed passages, {{ index_stats.fingerprints }} fingerprints.</p>
+    <p class="muted">By collection: {{ index_stats.by_collection }}</p>
+    {% else %}
+    <p class="muted">No index built yet. Run <code>nermai index build-demo</code> to get started offline, or <code>nermai index build wikipedia</code> for a bit of real open content.</p>
+    {% endif %}
+  </section>
+
+  {% if reports %}
+  <section class="card">
+    <h2>Recent reports</h2>
+    <ul class="report-list">
+      {% for r in reports %}
+      <li><a href="/report/{{ r.report_id }}">{{ r.doc_title or r.source_path }}</a> <span class="muted">{{ r.generated_at }}</span></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="card muted-card">
+    <h2>How to read a report</h2>
+    <p>A similarity match is <strong>not</strong> a plagiarism verdict. Read the per-match evidence, the match type, and the source before concluding anything. See the report page for the full explanation.</p>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -37,5 +37,8 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+nermai = ["web/templates/*.html", "web/static/*", "web/i18n/*.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
