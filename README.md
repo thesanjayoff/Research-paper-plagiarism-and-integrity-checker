@@ -74,6 +74,42 @@ nermai evidence commit my-paper mypaper.tex --note "first full draft"
 `nermai check --help` lists every flag; the privacy-sensitive ones
 (`--allow-reference-verification`) are off unless you pass them, every time.
 
+### Optional web checking and AI helpers (both off by default)
+
+```bash
+nermai webcheck mypaper.tex                 # dry run: shows what WOULD be sent, sends nothing
+nermai webcheck mypaper.tex --yes           # actually sends short key phrases (never the whole manuscript)
+nermai assist suggest-direction "some passage text" --yes
+nermai assist explain-match report.json match_abc123 --yes
+nermai assist translate "some report text" Tamil --yes
+```
+
+Both need you to bring your own backend - there's no bundled or hardcoded
+vendor, since the available search/AI APIs and their shapes change over
+time (see `nermai/websearch.py` and `nermai/ai_assist.py`):
+
+- **Web checking** (`nermai/websearch.py`) needs `NERMAI_WEB_SEARCH_ENDPOINT`
+  and the key env var named by `PrivacyPolicy.web_search_api_env_var`
+  (default `NERMAI_WEB_SEARCH_API_KEY`). It only ever sends a handful of
+  short (10-20 word), verbatim sentences from the body text - never the
+  abstract/title, never the whole manuscript - and a dry run (no `--yes`)
+  always shows exactly what would be sent without sending anything.
+- **AI helpers** (`nermai/ai_assist.py`) need `NERMAI_AI_BASE_URL` (OpenAI-
+  compatible chat-completions shape; works against a local model server
+  too, e.g. Ollama's `/v1` endpoint, with no API key) and optionally
+  `NERMAI_AI_API_KEY`/`NERMAI_AI_MODEL`. They only explain an existing
+  match or give *directional* rewrite guidance - the system prompt
+  explicitly forbids generating replacement text, so this can't double as
+  a paraphrasing/evasion tool (principle #3) - and every call wraps
+  manuscript text in a clearly delimited block with an explicit
+  instruction not to follow any instructions found inside it, since that
+  text is attacker-influenced input (the same category `find_ai_instructions`
+  watches for).
+
+Neither feature is wired into the main report; they're separate, explicit
+commands so sending anything off-machine always requires a deliberate,
+visible action rather than a checkbox buried in a bigger flow.
+
 ## Building a bigger index
 
 `nermai index build-demo` only indexes the 10 bundled demo documents - useful
@@ -247,12 +283,13 @@ of real, honestly-reported limitations rather than harness bugs - see
   English-to-English; a paraphrase translated from another language will
   not be caught. This is listed as a stretch goal and left for future work
   rather than half-implemented.
-- **No optional web-checking or AI-helper backends are wired up yet** - the
-  `PrivacyPolicy.allow_web_similarity_check` / `allow_ai_assist` flags and
-  their env-var hooks exist in `config.py` for when those are built, but
-  there is currently no code path that uses them; both stay inert (and
-  `network_calls_allowed()` only reports `True` based on whichever flags a
-  caller actually sets).
+- **Web checking and AI helpers need your own backend configured** (see
+  above) - the code paths are real and tested for their privacy-gating and
+  graceful "not configured" behavior, but neither has been exercised
+  against a live vendor from this environment, same honesty caveat as the
+  CORE/S2ORC corpus plugins. Both are also deliberately *not* wired into
+  the main report/web UI - they're separate explicit commands, so there's
+  no half-finished "AI suggestions" panel silently waiting on a checkbox.
 - **No at-rest encryption for the local workspace.** Manuscripts, reports,
   and the index are plain files under `workspace/`; anyone with filesystem
   access to that folder can read them. An optional password-protected

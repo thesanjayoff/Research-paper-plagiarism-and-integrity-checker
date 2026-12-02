@@ -268,6 +268,102 @@ def watch(file_path, index_path, interval) -> None:
 
 
 @main.command()
+@click.argument("file_path", type=click.Path(exists=True))
+@click.option("--yes", is_flag=True, help="Confirm you want to send key phrases from this manuscript to the configured web search API.")
+def webcheck(file_path, yes) -> None:
+    """Optional web similarity check (off by default - see README privacy section).
+
+    Sends only a handful of short, verbatim sentences (never the whole manuscript) to a search
+    API you configure yourself via NERMAI_WEB_SEARCH_ENDPOINT and the key env var named by
+    PrivacyPolicy.web_search_api_env_var (default NERMAI_WEB_SEARCH_API_KEY). Nothing is sent
+    without --yes.
+    """
+    from nermai.config import PrivacyPolicy
+    from nermai.parsing.sandbox import parse_file_sandboxed
+    from nermai.websearch import check_key_phrases, is_configured, select_key_phrases
+
+    policy = PrivacyPolicy(allow_web_similarity_check=yes)
+    doc = parse_file_sandboxed(file_path)
+    phrases = select_key_phrases(doc, policy)
+
+    if not yes:
+        click.echo(f"This would send {len(phrases)} short phrases from this manuscript to a web search API:")
+        for p in phrases[:5]:
+            click.echo(f"  - \"{p}\"")
+        click.echo("\nRe-run with --yes to actually send them. Nothing has been sent.")
+        return
+
+    if not is_configured(policy):
+        click.echo("No web search API is configured. Set NERMAI_WEB_SEARCH_ENDPOINT and "
+                    f"{policy.web_search_api_env_var}. Nothing was sent.", err=True)
+        return
+
+    click.echo(f"Sending {len(phrases)} phrases to the configured web search API...")
+    for result in check_key_phrases(doc, policy):
+        click.echo(f"\n\"{result.phrase}\"")
+        for hit in result.hits:
+            click.echo(f"  - {hit.title} <{hit.url}>")
+
+
+@main.group()
+def assist() -> None:
+    """Optional AI helpers: explain a match, suggest a rewrite direction, translate text.
+
+    Off by default - requires NERMAI_AI_BASE_URL (and NERMAI_AI_API_KEY unless using a local
+    model server) plus --yes on every call. Never generates a ready-to-paste rewrite.
+    """
+
+
+@assist.command("explain-match")
+@click.argument("report_json_path", type=click.Path(exists=True))
+@click.argument("match_id")
+@click.option("--yes", is_flag=True, help="Confirm sending this match's two short passages to the configured AI provider.")
+def assist_explain_match(report_json_path, match_id, yes) -> None:
+    import json
+
+    from nermai.ai_assist import explain_match
+    from nermai.config import PrivacyPolicy
+
+    report = json.loads(Path(report_json_path).read_text(encoding="utf-8"))
+    match = next((m for m in report.get("matches", []) if m["match_id"] == match_id), None)
+    if not match:
+        click.echo(f"No match with id {match_id} in this report.", err=True)
+        raise SystemExit(1)
+    if not yes:
+        click.echo("Re-run with --yes to send this match's draft/source passages to the configured AI provider.")
+        return
+    policy = PrivacyPolicy(allow_ai_assist=True)
+    click.echo(explain_match(match["draft_text"], match["source_text"], match["match_type"], match["rationale"], policy))
+
+
+@assist.command("suggest-direction")
+@click.argument("text")
+@click.option("--yes", is_flag=True, help="Confirm sending this text to the configured AI provider.")
+def assist_suggest_direction(text, yes) -> None:
+    from nermai.ai_assist import suggest_rewrite_direction
+    from nermai.config import PrivacyPolicy
+
+    if not yes:
+        click.echo("Re-run with --yes to send this text to the configured AI provider.")
+        return
+    click.echo(suggest_rewrite_direction(text, PrivacyPolicy(allow_ai_assist=True)))
+
+
+@assist.command("translate")
+@click.argument("text")
+@click.argument("target_language")
+@click.option("--yes", is_flag=True, help="Confirm sending this text to the configured AI provider.")
+def assist_translate(text, target_language, yes) -> None:
+    from nermai.ai_assist import translate_text
+    from nermai.config import PrivacyPolicy
+
+    if not yes:
+        click.echo("Re-run with --yes to send this text to the configured AI provider.")
+        return
+    click.echo(translate_text(text, target_language, PrivacyPolicy(allow_ai_assist=True)))
+
+
+@main.command()
 @click.option("--host", default="127.0.0.1")
 @click.option("--port", default=8420)
 def serve(host, port) -> None:
