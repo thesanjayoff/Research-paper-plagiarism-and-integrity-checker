@@ -1,0 +1,18 @@
+{
+  "collection": "demo_corpus",
+  "licence": "CC0-1.0 (written for this project; dedicated to the public domain)",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "note": "A small, offline, clearly-licensed corpus so Nermai works end to end on first run with no downloads. It is not a substitute for a real open-access index - see 'index coverage' in any report built against it.",
+  "documents": [
+    {"id": "demo001", "file": "demo001_edge_caching.txt", "title": "Cache Placement Strategies for Edge Computing Nodes", "field": "cs.NI", "year": "2023"},
+    {"id": "demo002", "file": "demo002_federated_learning.txt", "title": "Communication-Efficient Aggregation in Federated Learning", "field": "cs.LG", "year": "2022"},
+    {"id": "demo003", "file": "demo003_graph_neural_networks.txt", "title": "Message Passing Schemes in Graph Neural Networks", "field": "cs.LG", "year": "2021"},
+    {"id": "demo004", "file": "demo004_rf_energy_harvesting.txt", "title": "RF Energy Harvesting for Low-Power Sensor Nodes", "field": "eess.SP", "year": "2020"},
+    {"id": "demo005", "file": "demo005_container_orchestration.txt", "title": "Resource-Aware Scheduling in Container Orchestration Platforms", "field": "cs.DC", "year": "2023"},
+    {"id": "demo006", "file": "demo006_intrusion_detection.txt", "title": "Anomaly-Based Intrusion Detection Using Sequence Models", "field": "cs.CR", "year": "2022"},
+    {"id": "demo007", "file": "demo007_image_segmentation.txt", "title": "Boundary Refinement Techniques for Semantic Image Segmentation", "field": "cs.CV", "year": "2021"},
+    {"id": "demo008", "file": "demo008_speech_recognition.txt", "title": "Noise-Robust Feature Extraction for Speech Recognition", "field": "eess.AS", "year": "2020"},
+    {"id": "demo009", "file": "demo009_blockchain_consensus.txt", "title": "Latency Trade-offs in Byzantine Fault-Tolerant Consensus Protocols", "field": "cs.DC", "year": "2023"},
+    {"id": "demo010", "file": "demo010_power_grid_forecasting.txt", "title": "Short-Term Load Forecasting for Smart Grid Operation", "field": "eess.SY", "year": "2022"}
+  ]
+}
