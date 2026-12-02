@@ -207,6 +207,48 @@ class StyleIssue:
     rule_source: str = ""  # where the rule/number came from (e.g. "IEEE template v1.9, section 2")
 
 
+@dataclass
+class ReportOverview:
+    total_tokens: int
+    overall_ratio: float
+    overall_ratio_excluding_common_phrase: float
+    match_count: int
+    max_single_source_id: Optional[str]
+    max_single_source_ratio: float
+    by_section: dict[str, dict[str, Any]] = field(default_factory=dict)
+    by_source: list[dict[str, Any]] = field(default_factory=list)
+    by_match_type: dict[str, int] = field(default_factory=dict)
+
+
+INTERPRETATION_NOTE = (
+    "A similarity match is not a plagiarism verdict. It means this passage's wording or meaning "
+    "closely matches something already indexed - the same idea, a quotation, a citation style, "
+    "a common phrase, or your own earlier writing can all produce a match. Read the per-match "
+    "evidence and classification before concluding anything about originality."
+)
+
+
+@dataclass
+class Report:
+    report_id: str
+    generated_at: str
+    app_name: str
+    doc_title: Optional[str]
+    source_path: str
+    parser: str
+    page_count: Optional[int]
+    overview: ReportOverview
+    matches: list[MatchSpan] = field(default_factory=list)
+    references: list[ReferenceRecord] = field(default_factory=list)
+    hidden_findings: list[HiddenContentFinding] = field(default_factory=list)
+    style_issues: list[StyleIssue] = field(default_factory=list)
+    parser_warnings: list[str] = field(default_factory=list)
+    index_coverage: dict[str, Any] = field(default_factory=dict)
+    cannot_see: list[str] = field(default_factory=list)
+    interpretation_note: str = INTERPRETATION_NOTE
+    privacy_note: str = ""
+
+
 class JSONEncoder(json.JSONEncoder):
     def default(self, o: Any) -> Any:
         if isinstance(o, Enum):
